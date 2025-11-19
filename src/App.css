@@ -1,0 +1,260 @@
+/* === ТЕМА (Dark / Light) === */
+
+:root[data-theme="dark"] {
+  --tm-bg: #020617;
+  --tm-text: #e5e7eb;
+  --tm-text-muted: #9ca3af;
+
+  --tm-surface: rgba(15, 23, 42, 0.92);
+  --tm-surface-soft: rgba(15, 23, 42, 0.72);
+  --tm-surface-hover: rgba(30, 64, 175, 0.35);
+
+  --tm-accent: #22c55e;
+  --tm-accent-soft: rgba(34, 197, 94, 0.12);
+  --tm-accent-strong: rgba(34, 197, 94, 0.25);
+}
+
+:root[data-theme="light"] {
+  --tm-bg: #f3f4f6;
+  --tm-text: #030712;
+  --tm-text-muted: #6b7280;
+
+  --tm-surface: rgba(255, 255, 255, 0.9);
+  --tm-surface-soft: rgba(255, 255, 255, 0.7);
+  --tm-surface-hover: rgba(59, 130, 246, 0.12);
+
+  --tm-accent: #16a34a;
+  --tm-accent-soft: rgba(22, 163, 74, 0.12);
+  --tm-accent-strong: rgba(22, 163, 74, 0.2);
+}
+
+/* Корень приложения */
+
+.tm-root {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0b1120 0, var(--tm-bg) 55%);
+  color: var(--tm-text);
+  display: flex;
+}
+
+/* Оболочка контента по центру */
+
+.tm-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px 40px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Текст */
+
+.tm-text-muted {
+  color: var(--tm-text-muted);
+}
+
+/* Стеклянные панели */
+
+.tm-glass {
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    var(--tm-surface) 0%,
+    var(--tm-surface-soft) 100%
+  );
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(18px);
+}
+
+/* Внутренние панели/кнопки/инпуты */
+
+.tm-input {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  padding: 8px 14px;
+  font-size: 13px;
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--tm-text);
+  outline: none;
+  backdrop-filter: blur(16px);
+}
+
+:root[data-theme="light"] .tm-input {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tm-input::placeholder {
+  color: var(--tm-text-muted);
+}
+
+/* Кнопки */
+
+.tm-btn {
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  padding: 8px 14px;
+  font-size: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--tm-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(18px);
+  transition: background 0.18s ease, transform 0.18s ease,
+    box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+:root[data-theme="light"] .tm-btn {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 25px rgba(148, 163, 184, 0.55);
+}
+
+.tm-btn:hover {
+  background: var(--tm-accent-soft);
+  border-color: var(--tm-accent-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.8);
+}
+
+/* Основная зелёная кнопка */
+
+.tm-btn-primary {
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  color: white;
+  border-color: transparent;
+}
+
+.tm-btn-primary:hover {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+}
+
+/* Тогглер List / Cards */
+
+.tm-btn-toggle {
+  min-width: 70px;
+  justify-content: center;
+}
+
+/* Панель задач */
+
+.tm-tasks-panel {
+  padding: 16px 18px 18px;
+  border-radius: 24px;
+}
+
+/* Шапка таблицы и строки */
+
+.tm-task-list-header,
+.tm-task-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 36px;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.tm-task-list-header {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tm-text-muted);
+  padding: 4px 2px 8px;
+}
+
+.tm-task-row {
+  font-size: 12px;
+  padding: 8px 2px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.tm-task-row:hover {
+  background: rgba(148, 163, 184, 0.14);
+  transform: translateY(-1px);
+}
+
+/* Теги и статус */
+
+.tm-tag {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.tm-status-pill {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  background: rgba(15, 23, 42, 0.7);
+}
+
+/* Сетка карточек */
+
+.tm-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.tm-task-card {
+  border-radius: 20px;
+  padding: 14px 14px 12px;
+  background: linear-gradient(
+    135deg,
+    var(--tm-surface) 0%,
+    var(--tm-surface-soft) 100%
+  );
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(18px);
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.tm-task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+  background: linear-gradient(
+    135deg,
+    var(--tm-surface-soft) 0%,
+    var(--tm-surface) 100%
+  );
+}
+
+/* Модалка */
+
+.tm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.tm-modal {
+  max-width: 520px;
+  width: 100%;
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    var(--tm-surface) 0%,
+    var(--tm-surface-soft) 100%
+  );
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(18px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.tm-modal-inner {
+  padding: 18px 20px 16px;
+}
