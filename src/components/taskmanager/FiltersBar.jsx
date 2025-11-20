@@ -33,10 +33,11 @@ export default function FiltersBar({
 
         <select
           className="tm-input"
-          style={{ width: 160 }}
+          style={{ width: 200 }}
           value={sortType}
           onChange={(e) => onSortChange(e.target.value)}
         >
+          <option value="manual">Custom order (drag & drop)</option>
           <option value="createdDesc">Newest first</option>
           <option value="createdAsc">Oldest first</option>
           <option value="deadlineAsc">Deadline ↑</option>

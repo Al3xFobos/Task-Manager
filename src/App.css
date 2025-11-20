@@ -1,61 +1,170 @@
-/* === ТЕМА (Dark / Light) === */
+/* === Глобальные настройки === */
 
+body {
+  font-family: "Manrope", system-ui, sans-serif;
+  letter-spacing: 0.3px;
+  margin: 0;
+  padding: 0;
+}
+
+/* ================================
+   ТЕМЫ (Dark / Light)
+================================ */
+
+/* 🌑 ТЁМНАЯ НЕОНОВАЯ */
 :root[data-theme="dark"] {
-  --tm-bg: #020617;
-  --tm-text: #e5e7eb;
+  --tm-bg: #0b0c10;
+
+  --tm-bg-gradient:
+    radial-gradient(circle at top, rgba(102, 252, 241, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at bottom left, rgba(69, 162, 158, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at bottom right, rgba(102, 252, 241, 0.22) 0%, transparent 46%),
+    url("/neon-bg.jpg");
+
+  --tm-text: #f9fafb;
   --tm-text-muted: #9ca3af;
 
-  --tm-surface: rgba(15, 23, 42, 0.92);
-  --tm-surface-soft: rgba(15, 23, 42, 0.72);
-  --tm-surface-hover: rgba(30, 64, 175, 0.35);
+  --tm-surface: rgba(10, 16, 28, 0.92);
+  --tm-surface-soft: rgba(10, 16, 28, 0.82);
+  --tm-surface-hover: rgba(69, 162, 158, 0.45);
 
-  --tm-accent: #22c55e;
-  --tm-accent-soft: rgba(34, 197, 94, 0.12);
-  --tm-accent-strong: rgba(34, 197, 94, 0.25);
+  --tm-accent: #66fcf1;
+  --tm-accent-soft: rgba(102, 252, 241, 0.2);
+  --tm-accent-strong: rgba(102, 252, 241, 0.45);
 }
 
+/* 🌤 СВЕТЛАЯ ПАСТЕЛЬНАЯ */
 :root[data-theme="light"] {
-  --tm-bg: #f3f4f6;
-  --tm-text: #030712;
+  --tm-bg: #eaf3ff;
+
+  --tm-bg-gradient: radial-gradient(
+    circle at top,
+    #ffffff 0%,
+    #84ceeb 30%,
+    #5ab9ea 55%,
+    #c1c8e4 80%,
+    #8860d0 100%
+  );
+
+  --tm-text: #061018;
   --tm-text-muted: #6b7280;
 
-  --tm-surface: rgba(255, 255, 255, 0.9);
-  --tm-surface-soft: rgba(255, 255, 255, 0.7);
-  --tm-surface-hover: rgba(59, 130, 246, 0.12);
+  --tm-surface: rgba(255, 255, 255, 0.96);
+  --tm-surface-soft: rgba(255, 255, 255, 0.9);
+  --tm-surface-hover: rgba(132, 206, 235, 0.45);
 
-  --tm-accent: #16a34a;
-  --tm-accent-soft: rgba(22, 163, 74, 0.12);
-  --tm-accent-strong: rgba(22, 163, 74, 0.2);
+  --tm-accent: #5680e9;
+  --tm-accent-soft: rgba(86, 128, 233, 0.2);
+  --tm-accent-strong: rgba(86, 128, 233, 0.4);
 }
 
-/* Корень приложения */
+/* ================================
+   КОРНЕВОЙ КОНТЕЙНЕР + ПАРАЛЛАКС
+================================ */
 
 .tm-root {
+  position: relative;
+  overflow: hidden;
+
   min-height: 100vh;
-  background: radial-gradient(circle at top, #0b1120 0, var(--tm-bg) 55%);
   color: var(--tm-text);
+
+  background: var(--tm-bg-gradient, var(--tm-bg));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+
   display: flex;
 }
 
-/* Оболочка контента по центру */
+/* слой параллакса, двигаем его через JS */
+.tm-parallax {
+  position: absolute;
+  inset: 0;
+  background: var(--tm-bg-gradient, var(--tm-bg));
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+  z-index: -3;
+}
+
+/* Glow по краям */
+.tm-root::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(circle at 10% 0%, rgba(102, 252, 241, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(88, 128, 233, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at -20% 100%, rgba(69, 162, 158, 0.45) 0%, transparent 45%);
+
+  mix-blend-mode: screen;
+  filter: blur(28px);
+  opacity: 0.55;
+  animation: tmGlowPulse 9s ease-in-out infinite alternate;
+}
+
+/* лёгкий overlay + blur поверх фона */
+.tm-root::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  backdrop-filter: blur(14px);
+  background: rgba(0, 0, 0, 0.23);
+}
+
+/* контейнер контента */
 
 .tm-shell {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 32px 16px 40px;
+  padding: 40px 16px;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  animation: breathe 28s ease-in-out infinite alternate;
 }
 
-/* Текст */
+/* ================================
+   ТЕКСТ
+================================ */
 
 .tm-text-muted {
   color: var(--tm-text-muted);
 }
 
-/* Стеклянные панели */
+.tm-title-glow {
+  color: var(--tm-accent);
+  text-shadow:
+    0 0 6px rgba(102, 252, 241, 0.9),
+    0 0 14px rgba(102, 252, 241, 0.7),
+    0 0 30px rgba(102, 252, 241, 0.4);
+}
+
+h1 {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ================================
+   GLASS ПАНЕЛИ
+================================ */
 
 .tm-glass {
   border-radius: 24px;
@@ -64,11 +173,19 @@
     var(--tm-surface) 0%,
     var(--tm-surface-soft) 100%
   );
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.65);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.7);
   backdrop-filter: blur(18px);
 }
 
-/* Внутренние панели/кнопки/инпуты */
+/* панель задач */
+.tm-tasks-panel {
+  padding: 16px 18px 18px;
+  border-radius: 24px;
+}
+
+/* ================================
+   INPUT
+================================ */
 
 .tm-input {
   width: 100%;
@@ -83,71 +200,129 @@
 }
 
 :root[data-theme="light"] .tm-input {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .tm-input::placeholder {
   color: var(--tm-text-muted);
 }
 
-/* Кнопки */
+/* ================================
+   BUTTONS (неон)
+================================ */
 
 .tm-btn {
+  position: relative;
+  overflow: hidden;
+
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.5);
-  padding: 8px 14px;
+  padding: 8px 16px;
   font-size: 12px;
-  background: rgba(15, 23, 42, 0.65);
-  color: var(--tm-text);
   cursor: pointer;
+
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.7);
+  justify-content: center;
+
+  transition: all 0.18s ease;
   backdrop-filter: blur(18px);
-  transition: background 0.18s ease, transform 0.18s ease,
-    box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-:root[data-theme="light"] .tm-btn {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 25px rgba(148, 163, 184, 0.55);
+/* wave-hover подсветка на кнопках */
+.tm-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 0 50%,
+    rgba(255, 255, 255, 0.45),
+    transparent 55%
+  );
+  opacity: 0;
+  transform: translateX(-130%);
+  transition: transform 0.4s ease, opacity 0.35s ease;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
-.tm-btn:hover {
+.tm-btn:hover::before {
+  opacity: 1;
+  transform: translateX(130%);
+}
+
+
+/* dark: неоновый */
+:root[data-theme="dark"] .tm-btn {
+  border: 1px solid rgba(102, 252, 241, 0.7);
+  color: var(--tm-accent);
+  background: rgba(5, 10, 20, 0.8);
+  box-shadow: 0 0 10px rgba(102, 252, 241, 0.6);
+}
+
+:root[data-theme="dark"] .tm-btn:hover {
   background: var(--tm-accent-soft);
-  border-color: var(--tm-accent-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.8);
+  box-shadow:
+    0 0 12px rgba(102, 252, 241, 1),
+    0 0 40px rgba(102, 252, 241, 0.6);
+  transform: translateY(-2px);
 }
 
-/* Основная зелёная кнопка */
+/* light: аккуратнее */
+:root[data-theme="light"] .tm-btn {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(255, 255, 255, 0.95);
+  color: #061018;
+}
 
+.tm-btn:active {
+  transform: scale(0.96);
+}
+
+/* основная кнопка */
 .tm-btn-primary {
-  background: linear-gradient(135deg, #22c55e, #4ade80);
-  color: white;
-  border-color: transparent;
+  background: linear-gradient(135deg, var(--tm-accent), #ffffff);
+  color: #061018;
+  border: none;
 }
 
-.tm-btn-primary:hover {
-  background: linear-gradient(135deg, #16a34a, #22c55e);
-}
-
-/* Тогглер List / Cards */
-
+/* переключатель List/Cards */
 .tm-btn-toggle {
   min-width: 70px;
   justify-content: center;
 }
 
-/* Панель задач */
+/* ================================
+   STATUS / TAGS
+================================ */
 
-.tm-tasks-panel {
-  padding: 16px 18px 18px;
-  border-radius: 24px;
+.tm-status-pill {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11px;
 }
 
-/* Шапка таблицы и строки */
+/* тёмная */
+:root[data-theme="dark"] .tm-status-pill {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--tm-text);
+}
+
+/* светлая — нежно голубая */
+:root[data-theme="light"] .tm-status-pill {
+  background: rgba(132, 206, 235, 0.45);
+  color: #123037;
+}
+
+.tm-tag {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+/* ================================
+   LIST VIEW
+================================ */
 
 .tm-task-list-header,
 .tm-task-row {
@@ -170,36 +345,37 @@
   padding: 8px 2px;
   border-radius: 999px;
   margin-bottom: 4px;
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .tm-task-row:hover {
-  background: rgba(148, 163, 184, 0.14);
+  background: rgba(148, 163, 184, 0.12);
   transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.7);
 }
 
-/* Теги и статус */
-
-.tm-tag {
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 10px;
-  background: rgba(148, 163, 184, 0.15);
-}
-
-.tm-status-pill {
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 11px;
-  background: rgba(15, 23, 42, 0.7);
-}
-
-/* Сетка карточек */
+/* ================================
+   CARD VIEW
+================================ */
 
 .tm-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
+}
+
+.tm-logo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  box-shadow:
+    0 0 12px rgba(102, 252, 241, 0.8),
+    0 0 24px rgba(86, 128, 233, 0.55);
+  background: radial-gradient(circle at 30% 0%, rgba(102, 252, 241, 0.25), transparent 55%);
 }
 
 .tm-task-card {
@@ -210,17 +386,18 @@
     var(--tm-surface) 0%,
     var(--tm-surface-soft) 100%
   );
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.7);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.3),
+    0 0 25px rgba(102, 252, 241, 0.15);
   backdrop-filter: blur(18px);
   font-size: 13px;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease,
-    background 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .tm-task-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.95);
   background: linear-gradient(
     135deg,
     var(--tm-surface-soft) 0%,
@@ -228,7 +405,9 @@
   );
 }
 
-/* Модалка */
+/* ================================
+   MODAL
+================================ */
 
 .tm-modal-backdrop {
   position: fixed;
@@ -250,11 +429,75 @@
     var(--tm-surface) 0%,
     var(--tm-surface-soft) 100%
   );
-  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.8);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.95);
   backdrop-filter: blur(18px);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .tm-modal-inner {
   padding: 18px 20px 16px;
+}
+
+/* ================================
+   АНИМАЦИИ
+================================ */
+
+@keyframes tmGlowPulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes breathe {
+  0% {
+    transform: translateY(0);
+    opacity: 0.98;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-3px);
+    opacity: 0.99;
+  }
+}
+/* spring-like появление строк и карточек */
+.tm-appear-hidden {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+.tm-appear {
+  animation: tmPopIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.tm-row-dragging {
+  opacity: 0.6;
+  transform: scale(0.98);
+}
+
+/* пружинная анимация */
+@keyframes tmPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

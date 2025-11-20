@@ -1,5 +1,12 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+} from "react";
 import { useKanbanStore } from "../../store/kanbanStore";
+
+import Logo from "../Logo";
 import AddTaskPanel from "./AddTaskPanel";
 import FiltersBar from "./FiltersBar";
 import TaskListView from "./TaskListView";
@@ -8,10 +15,11 @@ import { TaskModal } from "./TaskModal";
 
 export default function TaskManager() {
   const tasks = useKanbanStore((s) => s.tasks || {});
+  const reorderTask = useKanbanStore((s) => s.reorderTask);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [sortType, setSortType] = useState("createdDesc");
+  const [sortType, setSortType] = useState("manual");
   const [viewMode, setViewMode] = useState("list");
   const [activeTaskId, setActiveTaskId] = useState(null);
 
@@ -27,6 +35,7 @@ export default function TaskManager() {
   const pageSize = 10;
   const [page, setPage] = useState(1);
 
+  // тема на <html>
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-theme", theme);
@@ -35,6 +44,21 @@ export default function TaskManager() {
       localStorage.setItem("tm-theme", theme);
     } catch {}
   }, [theme]);
+
+  // параллакс фон
+  const parallaxRef = useRef(null);
+  useEffect(() => {
+    const handleMove = (e) => {
+      const x = (window.innerWidth / 2 - e.clientX) * 0.008;
+      const y = (window.innerHeight / 2 - e.clientY) * 0.008;
+      if (parallaxRef.current) {
+        parallaxRef.current.style.transform = `translate(${x}px, ${y}px) scale(1.03)`;
+      }
+    };
+
+    window.addEventListener("mousemove", handleMove);
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, []);
 
   const orderedTasks = useMemo(() => {
     const arr = Object.values(tasks || {});
@@ -55,7 +79,22 @@ export default function TaskManager() {
       });
     }
 
+    // сортировка
     switch (sortType) {
+      case "manual": {
+        filtered.sort((a, b) => {
+          const aOrder =
+            typeof a.order === "number"
+              ? a.order
+              : new Date(a.createdAt || 0).getTime();
+          const bOrder =
+            typeof b.order === "number"
+              ? b.order
+              : new Date(b.createdAt || 0).getTime();
+          return aOrder - bOrder;
+        });
+        break;
+      }
       case "createdAsc":
         filtered.sort(
           (a, b) =>
@@ -117,8 +156,17 @@ export default function TaskManager() {
   const toggleTheme = () =>
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
+  const handleReorder = (sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    reorderTask(sourceId, targetId);
+  };
+
+  const dragEnabled = viewMode === "list" && sortType === "manual";
+
   return (
-    <section className="tm-root">
+    <div className="tm-root">
+      <div className="tm-parallax" ref={parallaxRef} />
+
       <div className="tm-shell">
         {/* Header */}
         <div
@@ -130,24 +178,39 @@ export default function TaskManager() {
           }}
         >
           <div>
-            <h1 style={{ fontSize: "32px", fontWeight: 600 }}>
-              Task Manager
-            </h1>
-            <p className="tm-text-muted" style={{ fontSize: "14px" }}>
-              Добавляй задачи, сортируй, фильтруй и переключай режимы
-              отображения
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                marginBottom: "4px",
+              }}
+            >
+              <Logo />
+              <h1
+                className={theme === "dark" ? "tm-title-glow" : ""}
+              >
+                Task Manager
+              </h1>
+            </div>
+            <p
+              className="tm-text-muted"
+              style={{ fontSize: "14px" }}
+            >
+              Добавляй задачи, сортируй, фильтруй, перетаскивай и
+              переключай режимы отображения
             </p>
           </div>
           <button
             onClick={toggleTheme}
             className="tm-btn"
-            style={{ minWidth: 90, justifyContent: "center" }}
+            style={{ minWidth: 90 }}
           >
             {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
           </button>
         </div>
 
-        {/* Глобальный поиск (широкая строка как на скрине) */}
+        {/* Глобальный поиск */}
         <div className="tm-glass" style={{ padding: "10px 14px" }}>
           <input
             className="tm-input"
@@ -162,7 +225,7 @@ export default function TaskManager() {
           <AddTaskPanel />
         </div>
 
-        {/* Фильтры + режимы отображения */}
+        {/* Фильтры */}
         <FiltersBar
           statusFilter={statusFilter}
           onStatusChange={setStatusFilter}
@@ -172,12 +235,14 @@ export default function TaskManager() {
           onChangeView={setViewMode}
         />
 
-        {/* Большое поле задач */}
+        {/* Основная панель задач */}
         <div className="tm-glass tm-tasks-panel">
           {viewMode === "list" ? (
             <TaskListView
               tasks={visibleTasks}
               onEdit={setActiveTaskId}
+              onReorder={handleReorder}
+              dragEnabled={dragEnabled}
             />
           ) : (
             <TaskCardView
@@ -218,6 +283,6 @@ export default function TaskManager() {
           onClose={() => setActiveTaskId(null)}
         />
       )}
-    </section>
+    </div>
   );
 }

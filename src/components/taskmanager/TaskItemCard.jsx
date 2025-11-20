@@ -16,11 +16,9 @@ export default function TaskItemCard({ task, onEdit }) {
 
   return (
     <div
-      className="tm-task-card"
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(6px)",
-      }}
+      className={
+        "tm-task-card " + (visible ? "tm-appear" : "tm-appear-hidden")
+      }
       onClick={() => onEdit(task.id)}
     >
       <div
